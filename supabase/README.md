@@ -6,3 +6,4 @@ Supabase project `knights-wedding` (wshveaqgwswfyhgejssj, eu-west-2).
 - RSVP emails: trigger `rsvp_email` (migration `rsvp_email_notification`) sends via Resend to the wedding inbox. The API key is the Vault secret `resend_api_key`. Never commit it.
 - `/admin` signs in with Supabase Auth; `admin_invites()` only returns data to the confirmed wedding email
 - `/admin` "Add invite" calls `admin_add_invite` (owner only, migration `admin_add_invite`); blank code = random 8 characters
+- Game leaderboard: table `scores`, functions `get_leaderboard` / `submit_score` (migration `game_leaderboard`); one best score per player name, max 12 names per invite, scores capped at 300 (client-reported)
