@@ -37,7 +37,7 @@ summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;align-item
 summary::after{content:"⌄";color:var(--gold);transition:transform .25s}details[open] summary::after{transform:rotate(180deg)}
 .who{flex:1;min-width:0;overflow-wrap:anywhere;font-size:21px;font-weight:600}.who small{display:block;font-size:14px;font-weight:500;color:var(--deep);letter-spacing:.08em}
 .tag{font-size:15px;border-radius:99px;padding:2px 12px;background:#efe7da;white-space:nowrap}.yes{background:#dfead4;color:#3c5229}.no{background:#f3dad3;color:#7d3526}.maybe{background:#f8e7bd;color:#70520f}
-.body{padding:2px 16px 16px;border-top:1px solid var(--line);overflow-wrap:anywhere}.body h3{margin:12px 0 2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}.body ul{margin:0;padding-left:20px}.body p{margin:0;white-space:pre-wrap}.body button{margin-top:14px}
+.body{padding:2px 16px 16px;border-top:1px solid var(--line);overflow-wrap:anywhere}.body h3{margin:12px 0 2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}.body ul{margin:0;padding-left:20px}.body p{margin:0;white-space:pre-wrap}.body button{margin-top:14px}.body .seg{padding-top:4px}.body .seg span{height:40px}
 .empty{text-align:center;color:var(--soft)}
 #err,#ferr{color:#8c3b2a;min-height:1.4em;text-align:center;margin:8px 0}
 dialog{width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:8px;border:0;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 30px 70px -20px #1d140c99}
@@ -96,6 +96,15 @@ async function load(){
  try{rows=await post('/rest/v1/rpc/admin_invites',{});$('login').hidden=true;$('dash').hidden=false;$('err').textContent='';render()}
  catch(e){if(e.status===401||e.status===403)signOut('Please sign in with the wedding account.');else $('err').textContent='Couldn’t load replies. Try Refresh.'}
 }
+function langPick(r){
+ const box=el('div',null,'seg');box.setAttribute('role','radiogroup');box.setAttribute('aria-label','Language for '+r.name);
+ for(const [v,t] of [['en','English'],['uk','Українська']]){const l=el('label'),i=el('input');i.type='radio';i.name='l'+r.code;i.value=v;i.checked=r.lang===v;
+  i.onchange=async()=>{const all=box.querySelectorAll('input');all.forEach(x=>x.disabled=true);$('err').textContent='';
+   try{await post('/rest/v1/rpc/admin_set_invite_lang',{p_code:r.code,p_lang:v});r.lang=v}
+   catch(x){if(x.status===401||x.status===403)return signOut('Please sign in again.');alert('Couldn’t change the language. Try again.')}
+   all.forEach(x=>{x.disabled=false;x.checked=r.lang===x.value})};
+  l.append(i,el('span',t));box.append(l)}
+ return box}
 function render(){
  const by=s=>rows.filter(r=>r.status===s),sum=(list,fn)=>list.reduce((n,r)=>n+fn(r),0);
  const yes=by('yes'),kids=sum(yes,r=>r.children.filter(c=>!c.adult_child).length),grown=sum(yes,r=>r.children.filter(c=>c.adult_child).length);
@@ -112,6 +121,7 @@ function render(){
   s.append(who,el('span',label(r.status)+(r.guests?' · '+r.guests:''),'tag '+(r.status||'')));
   const sec=(h,v)=>{b.append(el('h3',h));if(Array.isArray(v)){const u=el('ul');u.append(...(v.length?v:['None']).map(x=>el('li',x)));b.append(u)}else b.append(el('p',v||'-'))};
   sec('Invite link',link(r.code));
+  b.append(el('h3','Language'),langPick(r));
   if(r.status){sec('Adults attending',r.adult_count+' of '+r.max_guests+' invited');sec('Children',r.children.map(kid));sec('Dietary requirements',r.dietary);sec('Message',r.message);sec('Replied',new Date(r.responded_at).toLocaleString('en-GB'))}
   const c=el('button','Copy invite link','alt');c.type='button';c.onclick=()=>copy(c,link(r.code));b.append(c);
   d.append(s,b);return d}):[el('p',rows.length?'No invites match.':'No invites yet.','empty')]));
