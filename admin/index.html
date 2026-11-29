@@ -49,22 +49,22 @@ async function load(){
 function render(){
  const by=s=>rows.filter(r=>r.status===s),sum=(list,fn)=>list.reduce((n,r)=>n+fn(r),0);
  const stats=[['Invites',rows.length],['Yes',by('yes').length],['Maybe',by('maybe').length],['No',by('no').length],['No reply',rows.filter(r=>!r.status).length],
-  ['Adults (yes)',sum(by('yes'),r=>r.adults.length)],['Under 16 (yes)',sum(by('yes'),r=>r.children.filter(c=>!c.adult_child).length)],['Adult children (yes)',sum(by('yes'),r=>r.children.filter(c=>c.adult_child).length)],['People (maybe)',sum(by('maybe'),r=>r.guests)]];
+  ['Adults (yes)',sum(by('yes'),r=>r.adult_count)],['Under 16 (yes)',sum(by('yes'),r=>r.children.filter(c=>!c.adult_child).length)],['Adult children (yes)',sum(by('yes'),r=>r.children.filter(c=>c.adult_child).length)],['People (maybe)',sum(by('maybe'),r=>r.guests)]];
  $('stats').replaceChildren(...stats.map(([k,v])=>{const d=el('div',k);d.prepend(el('b',v));return d}));
  const q=$('q').value.trim().toLowerCase(),f=$('f').value;
  const open=new Set([...document.querySelectorAll('details[open]')].map(d=>d.dataset.c));
- const shown=rows.filter(r=>(!f||(r.status||'none')===f)&&(!q||[r.name,r.code,...(r.adults||[]),...(r.children||[]).map(c=>c.name)].join(' ').toLowerCase().includes(q)));
+ const shown=rows.filter(r=>(!f||(r.status||'none')===f)&&(!q||[r.name,r.code,...(r.children||[]).map(c=>c.name)].join(' ').toLowerCase().includes(q)));
  $('list').replaceChildren(...(shown.length?shown.map(r=>{
   const d=el('details'),s=el('summary'),b=el('div',null,'body');d.dataset.c=r.code;d.open=open.has(r.code);
   s.append(el('span',r.name),el('span',label(r.status)+(r.guests?' · '+r.guests:''),'tag '+(r.status||'')));
   const sec=(h,v)=>{b.append(el('h3',h));if(Array.isArray(v)){const u=el('ul');u.append(...(v.length?v:['None']).map(x=>el('li',x)));b.append(u)}else b.append(el('p',v||'-'))};
   sec('Invite link','https://knights.wedding/invite?code='+r.code);
-  if(r.status){sec('Adults',r.adults);sec('Children',r.children.map(kid));sec('Dietary requirements',r.dietary);sec('Message',r.message);sec('Replied',new Date(r.responded_at).toLocaleString('en-GB'))}
+  if(r.status){sec('Adults attending',r.adult_count+' of '+r.max_guests+' invited');sec('Children',r.children.map(kid));sec('Dietary requirements',r.dietary);sec('Message',r.message);sec('Replied',new Date(r.responded_at).toLocaleString('en-GB'))}
   d.append(s,b);return d}):[el('p','No invites match.')]));
 }
 $('csv').onclick=()=>{
  const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
- const out=[['Invite','Code','Reply','Total','Adults','Children','Dietary','Message','Replied','Link'],...rows.map(r=>[r.name,r.code,label(r.status),r.guests,(r.adults||[]).join('; '),(r.children||[]).map(kid).join('; '),r.dietary,r.message,r.responded_at,'https://knights.wedding/invite?code='+r.code])];
+ const out=[['Invite','Code','Reply','Total','Adults','Children','Dietary','Message','Replied','Link'],...rows.map(r=>[r.name,r.code,label(r.status),r.guests,r.adult_count,(r.children||[]).map(kid).join('; '),r.dietary,r.message,r.responded_at,'https://knights.wedding/invite?code='+r.code])];
  const a=el('a');a.href=URL.createObjectURL(new Blob(['﻿'+out.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download='rsvps.csv';a.click();URL.revokeObjectURL(a.href)};
 $('login').onsubmit=async e=>{e.preventDefault();token='';$('err').textContent='';
  try{const r=await post('/auth/v1/token?grant_type=password',{email:$('em').value,password:$('pw').value});token=r.access_token;try{sessionStorage.t=token}catch(e){}$('pw').value='';load()}
