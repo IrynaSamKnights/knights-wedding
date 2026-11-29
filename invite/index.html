@@ -715,12 +715,16 @@ calc();draw();addEventListener('scroll',kick,{passive:true});addEventListener('r
 #travel .trvi.swipe .trvd b{position:relative;cursor:pointer}
 #travel .trvi.swipe .trvd b::after{content:"";position:absolute;inset:-14px -4px}
 #travel .trvi.swipe .trvf{top:0;bottom:0;overflow:hidden}
+#travel.swiping{display:flex;flex-direction:column;min-height:calc(100vh - 110px);min-height:calc(100lvh - 110px);padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+#travel.swiping>.trvs{flex:1 0 auto;display:flex;flex-direction:column}
+#travel.swiping .trvi.swipe{flex:1 0 auto;justify-content:center}
+#travel.swiping>.mast,#travel.swiping>.pad{width:100%;box-sizing:border-box}
 #travel .trvh{margin:16px 0 0;font-size:15px;letter-spacing:.08em;color:#8a6d45}
 </style><script>(()=>{const t=document.getElementById('travel');if(!t)return;const ul=t.querySelector('ul');if(!ul)return;const li=[...ul.children];if(li.length<2)return;
 const sp=document.createElement('div');sp.className='trvs';const st=document.createElement('div');st.className='trvi';const h2=t.querySelector('h2');const pre=[];if(h2){let n=h2;while(n&&n!==ul){pre.push(n);n=n.nextElementSibling}}ul.parentNode.insertBefore(sp,pre[0]||ul);sp.appendChild(st);pre.forEach(n=>{if(n!==ul)st.appendChild(n)});st.appendChild(ul);
 const dots=document.createElement('div');dots.className='trvd';li.forEach(()=>dots.appendChild(document.createElement('b')));st.appendChild(dots);
 if(matchMedia('(max-width:699px),(pointer:coarse) and (max-height:500px)').matches){
-st.classList.add('swipe');const hint=document.createElement('p');hint.className='trvh';hint.innerHTML='‹ &nbsp;<span data-t="swipe_tr"></span>&nbsp; ›';st.appendChild(hint);
+st.classList.add('swipe');t.classList.add('swiping');const hint=document.createElement('p');hint.className='trvh';hint.innerHTML='‹ &nbsp;<span data-t="swipe_tr"></span>&nbsp; ›';st.appendChild(hint);
 const word=()=>{hint.querySelector('span').textContent=T.swipe_tr[document.documentElement.lang==='uk'?1:0]};word();new MutationObserver(word).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 let cur=0,x=null,y=0;
 const fit=()=>{let h=0;li.forEach(e=>{e.style.position='relative';h=Math.max(h,e.offsetHeight);e.style.position=''});if(h)ul.style.height=h+'px'};
