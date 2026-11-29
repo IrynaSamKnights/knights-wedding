@@ -74,7 +74,7 @@ fieldset{border:0;margin:0;padding:0;text-align:left;min-width:0}legend{padding:
 <label class="f">Name on the invite<input id="nn" maxlength="80" required placeholder="e.g. John &amp; Mary Smith" autocomplete="off"></label>
 <fieldset><legend>Adults invited</legend><div class="seg" id="na"></div></fieldset>
 <fieldset><legend>Language</legend><div class="seg"><label><input type="radio" name="lg" value="en" checked><span>English</span></label><label><input type="radio" name="lg" value="uk"><span>Українська</span></label></div></fieldset>
-<label class="f">Invite code (optional)<input id="nc" maxlength="12" pattern="[A-Za-z0-9]{6,12}" title="6 to 12 letters or numbers" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Leave blank for a random code"><span class="hint">Random codes are much harder to guess.</span></label>
+<label class="f">Invite code (optional)<input id="nc" maxlength="12" inputmode="numeric" pattern="[0-9]{6,12}" title="6 to 12 numbers" autocomplete="off" spellcheck="false" placeholder="Leave blank for a random code"><span class="hint">Random codes are much harder to guess.</span></label>
 <p id="ferr" role="alert"></p>
 <div class="acts"><button type="button" class="alt" id="cancel">Cancel</button><button class="gold" id="save">Create invite</button></div></form>
 <div id="done" hidden><div id="dname"></div><div class="code" id="dcode"></div><div id="dlink"></div><button class="gold" id="copy" type="button">Copy invite link</button>
@@ -134,7 +134,7 @@ $('new').onsubmit=async e=>{e.preventDefault();if(saving)return;const name=$('nn
  saving=true;$('save').disabled=true;$('ferr').textContent='';
  try{made=await post('/rest/v1/rpc/admin_add_invite',{p_name:name,p_max:+$('new').elements.na.value,p_lang:$('new').elements.lg.value,p_code:$('nc').value.trim()||null});
   $('new').hidden=true;$('done').hidden=false;$('dt').textContent='Invite ready';$('dname').textContent=name;$('dcode').textContent=made;$('dlink').textContent=link(made);$('copy').focus();load()}
- catch(x){if(x.status===401||x.status===403)signOut('Please sign in again.');else $('ferr').textContent=x.detail==='code taken'?'That code is already used.':x.detail==='invalid code'?'Codes are 6 to 12 letters or numbers.':'Couldn’t create the invite. Try again.'}
+ catch(x){if(x.status===401||x.status===403)signOut('Please sign in again.');else $('ferr').textContent=x.detail==='code taken'?'That code is already used.':x.detail==='invalid code'?'Codes are 6 to 12 numbers.':'Couldn’t create the invite. Try again.'}
  saving=false;$('save').disabled=false};
 if(token)load();
 </script></body></html>
