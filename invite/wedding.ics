@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//knights.wedding//Invite//EN
+BEGIN:VEVENT
+UID:wedding-20270727@knights.wedding
+DTSTAMP:20261129T000000Z
+DTSTART;VALUE=DATE:20270727
+DTEND;VALUE=DATE:20270728
+SUMMARY:Samuel & Iryna's Wedding
+LOCATION:Ayia Napa Marina\, Cyprus
+DESCRIPTION:Ceremony at Ayia Thekla Church\, Ayia Napa. Reception at Ayia Napa Marina.
+END:VEVENT
+END:VCALENDAR

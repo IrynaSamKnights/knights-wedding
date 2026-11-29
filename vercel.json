@@ -1,5 +1,39 @@
 {
   "trailingSlash": false,
-  "redirects": [{ "source": "/", "destination": "/invite", "permanent": false }],
-  "headers": [{ "source": "/invite/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }]
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/invite",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/invite/assets/:file([0-9a-f]+\\.[a-z0-9]+)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/invite/wedding.ics",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/calendar; charset=utf-8"
+        }
+      ]
+    }
+  ]
 }
