@@ -938,4 +938,14 @@ addEventListener('touchmove',e=>inGame(e)||move(e.touches[0].clientX,e.touches[0
 addEventListener('pointerdown',e=>{if(inGame(e))return;for(let i=0;i<5;i++)heart(e.clientX+(Math.random()-.5)*34,e.clientY+(Math.random()-.5)*34)},{passive:true});
 })();
 </script>
-</body></html>
+<style>@media(max-width:699px){
+#day .trvi .tl>li{box-sizing:border-box!important;width:52%!important;min-width:176px;max-width:230px;margin:0!important;padding:34px 10px 14px!important;text-align:center}
+#day .trvi .tl>li:nth-child(1){left:auto!important;right:10px!important}
+#day .trvi .tl>li:nth-child(2){left:10px!important;right:auto!important}
+#day .trvi .tl>li>svg{width:36px!important;height:36px!important;padding:7px!important;top:-18px!important}
+#day .trvi .tl>li>b{display:block;margin:0!important;font-size:13px!important;letter-spacing:.16em!important}
+#day .trvi .tl>li h3{margin:4px 0!important;font-size:15px!important;letter-spacing:.18em!important}
+#day .trvi .tl>li p{margin:0!important;font-size:15px!important;line-height:1.35!important}
+#day .trvi .tl>li .mapcard{margin-top:10px!important}
+#day .trvi .tl>li .mc-t{font-size:9px!important;letter-spacing:.1em!important;padding:6px 9px!important;margin:0 auto!important}
+}</style></body></html>
