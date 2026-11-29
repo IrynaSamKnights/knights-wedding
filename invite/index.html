@@ -878,10 +878,11 @@ const heart=(x,y)=>{const e=document.createElement('span'),r=Math.random,z=9+r()
 e.style.cssText=`left:${x}px;top:${y}px;width:${z}px;height:${z}px;--dx:${(r()-.5)*36}px;--r:${(r()-.5)*70}deg`;
 e.innerHTML=`<svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block;fill:${cols[r()*4|0]};stroke:none"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>`;
 e.onanimationend=()=>e.remove();document.body.appendChild(e)};
+const inGame=e=>!!e.target.closest?.('#puzzle .bwrap');
 const move=(x,y)=>{if(Math.hypot(x-lx,y-ly)<22)return;lx=x;ly=y;heart(x,y)};
-addEventListener('mousemove',e=>move(e.clientX,e.clientY),{passive:true});
-addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-addEventListener('pointerdown',e=>{for(let i=0;i<5;i++)heart(e.clientX+(Math.random()-.5)*34,e.clientY+(Math.random()-.5)*34)},{passive:true});
+addEventListener('mousemove',e=>inGame(e)||move(e.clientX,e.clientY),{passive:true});
+addEventListener('touchmove',e=>inGame(e)||move(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+addEventListener('pointerdown',e=>{if(inGame(e))return;for(let i=0;i<5;i++)heart(e.clientX+(Math.random()-.5)*34,e.clientY+(Math.random()-.5)*34)},{passive:true});
 })();
 </script>
 </body></html>
