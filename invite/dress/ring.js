@@ -1,6 +1,6 @@
 /* Dress code: pinned swatch cards on a turning circle */
 (()=>{
-const NEW=[['c6','Dusty Rose','Пильна троянда','dusty-rose'],['c7','Mocha','Мокко','mocha'],['c8','Mocha Brown','Темний мокко','mocha-brown'],['c9','Mushroom','Грибний','mushroom'],['c10','Warm Grey','Теплий сірий','warm-grey'],['c11','Stone Grey','Кам’яний сірий','stone-grey'],['c12','Black','Чорний','black'],['c13','Silver Grey','Сріблясто-сірий','silver-grey']];
+const NEW=[['c6','Dusty Rose','Пильна троянда','dusty-rose'],['c7','Mocha','Мокко','mocha'],['c8','Mocha Brown','Темний мокко','mocha-brown'],['c9','Mushroom','Грибний','mushroom'],['c10','Warm Grey','Теплий сірий','warm-grey'],['c11','Stone Grey','Кам’яний сірий','stone-grey'],['c13','Silver Grey','Сріблясто-сірий','silver-grey']];
 const OLD={c1:'f5',c2:'f2',c3:'f4',c4:'f1',c5:'f3'};
 const ORDER=['c1','c5','c4','c2','c10','c11','c9','c3','c7','c8','c6'];
 NEW.forEach(n=>T[n[0]]=[n[1],n[2]]);
@@ -17,8 +17,8 @@ const css=document.createElement('style');css.textContent=`
 .rg-n button{width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #b98c43;background:#fffaf5;color:#8d6a3a;font:500 24px/1 var(--serif);cursor:pointer}
 .ring:focus-visible{outline:1px dashed #b98c43;outline-offset:8px;border-radius:12px}`;
 document.head.appendChild(css);
-// men also get silver grey and black, next to the other greys
-const MEN=ORDER.flatMap(k=>k==='c10'?['c13',k]:k==='c11'?[k,'c12']:[k]);
+// men also get silver grey, next to the other greys
+const MEN=ORDER.flatMap(k=>k==='c10'?['c13',k]:[k]);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('#dress .pal .row').forEach((row,r)=>{
  const list=r?MEN:ORDER;
