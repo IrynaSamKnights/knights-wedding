@@ -1,0 +1,5 @@
+{
+  "trailingSlash": false,
+  "redirects": [{ "source": "/", "destination": "/invite", "permanent": false }],
+  "headers": [{ "source": "/invite/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }]
+}
