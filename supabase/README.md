@@ -7,3 +7,4 @@ Supabase project `knights-wedding` (wshveaqgwswfyhgejssj, eu-west-2).
 - `/admin` signs in with Supabase Auth; `admin_invites()` only returns data to the confirmed wedding email
 - `/admin` "Add invite" calls `admin_add_invite` (owner only, migration `admin_add_invite`); blank code = random 8 digits; codes are numbers only (migration `numeric_invite_codes`)
 - Game leaderboard: table `scores`, functions `get_leaderboard` / `submit_score` (migration `game_leaderboard`); one best score per player name, max 12 names per invite, scores capped at 300 (client-reported)
+- Intro film follows the invite's language: `uk` plays the Ukrainian-card version, everything else the English one (see `films` in invite/index.html)

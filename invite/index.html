@@ -611,16 +611,17 @@ const rdy=(plain)=>{if(ready)return;ready=true;cv.classList.add('ready');if(plai
 const finish=()=>{if(fin)return;fin=true;pb.hidden=true;rdy(false);cv.classList.add('showc');setTimeout(()=>{cv.classList.add('open');document.body.classList.remove('locked')},40)};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.remove();pb.remove();rdy(true);return}
 v.muted=true;v.defaultMuted=true;v.autoplay=false;v.loop=false;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.removeAttribute('src');
-const S='/invite/assets/e7ae225a8cd1.mp4';
+let S='';const films={en:'/invite/assets/e7ae225a8cd1.mp4',uk:'/invite/assets/c8bee54122c5.mp4'};
 const go=()=>{if(!window.unlocked)return;const p=v.play();if(p&&p.then)p.then(()=>{started=true;pb.hidden=true}).catch(()=>{if(!started)pb.hidden=false})};
 v.addEventListener('playing',()=>{started=true;pb.hidden=true;v.classList.add('on')});
 v.addEventListener('timeupdate',()=>{if(v.currentTime>15.6)cv.classList.add('showc');if(v.duration&&v.currentTime>v.duration-0.45)finish()});
 v.addEventListener('canplay',()=>{if(!started)go()});
 v.onended=finish;v.onerror=()=>{pb.hidden=true;rdy(true)};
-fetch(S).then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b);v.load();go()}).catch(()=>{v.src=S;v.load();go()});
+const load=()=>fetch(S).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(b);v.load();go()}).catch(()=>{v.src=S;v.load();go()});
 pb.onclick=()=>{go()};
-const tap=()=>{if(!started)go()};cv.addEventListener('touchstart',tap,{passive:true});cv.addEventListener('click',tap);
-inviteReady.then(()=>{go();setTimeout(()=>{if(!started)pb.hidden=false},3500);setTimeout(()=>{if(!started)rdy(true)},20000)});
+const tap=()=>{if(!started&&S)go()};cv.addEventListener('touchstart',tap,{passive:true});cv.addEventListener('click',tap);
+inviteReady.then(g=>{S=g.lang==='uk'?films.uk:films.en;load(); // Ukrainian invites get the Ukrainian card
+setTimeout(()=>{if(!started)pb.hidden=false},3500);setTimeout(()=>{if(!started)rdy(true)},20000)});
 sk.onclick=()=>{try{v.pause()}catch(e){}finish()};
 })();</script><style>
 .panel{position:relative;overflow:hidden}
