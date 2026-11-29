@@ -1,6 +1,6 @@
 /* Dress code: pinned swatch cards on a turning circle */
 (()=>{
-const NEW=[['c6','Dusty Rose','Пильна троянда','dusty-rose'],['c7','Mocha','Мокко','mocha'],['c8','Mocha Brown','Темний мокко','mocha-brown'],['c9','Mushroom','Грибний','mushroom'],['c10','Warm Grey','Теплий сірий','warm-grey'],['c11','Stone Grey','Кам’яний сірий','stone-grey']];
+const NEW=[['c6','Dusty Rose','Пильна троянда','dusty-rose'],['c7','Mocha','Мокко','mocha'],['c8','Mocha Brown','Темний мокко','mocha-brown'],['c9','Mushroom','Грибний','mushroom'],['c10','Warm Grey','Теплий сірий','warm-grey'],['c11','Stone Grey','Кам’яний сірий','stone-grey'],['c12','Black','Чорний','black'],['c13','Silver Grey','Сріблясто-сірий','silver-grey']];
 const OLD={c1:'f5',c2:'f2',c3:'f4',c4:'f1',c5:'f3'};
 const ORDER=['c1','c5','c4','c2','c10','c11','c9','c3','c7','c8','c6'];
 NEW.forEach(n=>T[n[0]]=[n[1],n[2]]);
@@ -17,18 +17,21 @@ const css=document.createElement('style');css.textContent=`
 .rg-n button{width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #b98c43;background:#fffaf5;color:#8d6a3a;font:500 24px/1 var(--serif);cursor:pointer}
 .ring:focus-visible{outline:1px dashed #b98c43;outline-offset:8px;border-radius:12px}`;
 document.head.appendChild(css);
+// men also get silver grey and black, next to the other greys
+const MEN=ORDER.flatMap(k=>k==='c10'?['c13',k]:k==='c11'?[k,'c12']:[k]);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('#dress .pal .row').forEach((row,r)=>{
+ const list=r?MEN:ORDER;
  const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
  const ring=el('div','ring'),bar=el('div','rg-n');
  ring.tabIndex=0;ring.setAttribute('role','group');ring.setAttribute('aria-label','Colour swatches');
- const cards=ORDER.map((k,i)=>{const c=el('div','rg-c'),sw=el('i',OLD[k]),b=el('b'),t=el('span'),n=NEW.find(x=>x[0]===k);if(n)sw.style.backgroundImage=`url(/invite/dress/${n[3]}.webp)`;
+ const cards=list.map((k,i)=>{const c=el('div','rg-c'),sw=el('i',OLD[k]),b=el('b'),t=el('span'),n=NEW.find(x=>x[0]===k);if(n)sw.style.backgroundImage=`url(/invite/dress/${n[3]}.webp)`;
   t.dataset.t=k;t.textContent=T[k][document.documentElement.lang==='uk'?1:0];b.appendChild(t);c.append(sw,b);c.onclick=()=>{if(!moved)turn(i)};ring.appendChild(c);return c});
  const N=cards.length,step=2*Math.PI/N;
- let pos=ORDER.indexOf(r?'c7':'c6'),to=pos,front=-1,raf=0,moved=false,x0=null,p0=0,lx=0,lt=0,vel=0;
+ let pos=list.indexOf(r?'c7':'c6'),to=pos,front=-1,raf=0,moved=false,x0=null,p0=0,lx=0,lt=0,vel=0;
  const draw=()=>{const R=Math.min(ring.clientWidth*.39,290);
   cards.forEach((c,i)=>{const a=(i-pos)*step,z=Math.cos(a),d=(z+1)/2;
-   c.style.transform=`translate(${Math.sin(a)*R}px,${(z-1)*92}px) scale(${.4+.6*d**2.6})`;c.style.zIndex=Math.round(d*100);c.style.filter=`brightness(${1.06-.06*d}) saturate(${.8+.2*d})`;c.lastChild.style.opacity=R<200?Math.max(0,(d-.93)/.07):1});
+   c.style.transform=`translate(${Math.sin(a)*R}px,${(z-1)*92}px) scale(${.4+.6*d**2.6})`;c.style.zIndex=Math.round(d*100);c.style.filter=`brightness(${1.06-.06*d}) saturate(${.8+.2*d})`;c.lastChild.style.opacity=R<200?Math.max(0,(d-.96)/.04):1});
   const f=((Math.round(pos)%N)+N)%N;if(f!==front){front=f;cards.forEach((c,i)=>c.classList.toggle('on',i===f))}};
  const anim=()=>{pos+=(to-pos)*(calm?1:.14);if(Math.abs(to-pos)<.002){pos=to;raf=0;draw();return}draw();raf=requestAnimationFrame(anim)};
  const go=t=>{to=t;if(!raf)raf=requestAnimationFrame(anim)};
