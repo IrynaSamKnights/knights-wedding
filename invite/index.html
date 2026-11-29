@@ -454,8 +454,11 @@ nav{transition:opacity .9s ease .5s}
 #gate .btn:disabled{opacity:.5}
 #gerr{min-height:3em;color:#8c3b2a}
 #gate.checking form{visibility:hidden}
+#gate .ptc{position:fixed;z-index:0}
+#gate form{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){#gate .ptc{display:none}}
 </style>
-<div id="gate" class="checking" role="dialog" aria-modal="true" aria-labelledby="gh"><form id="gf" novalidate>
+<div id="gate" class="checking" role="dialog" aria-modal="true" aria-labelledby="gh"><div class="ptc on" id="gh-hearts" aria-hidden="true"></div><form id="gf" novalidate>
 <h1 id="gh">Samuel &amp; Iryna</h1>
 <p><label for="gc">Enter your invite code<br><span lang="uk">Введіть код запрошення</span></label></p>
 <input id="gc" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -463,6 +466,7 @@ nav{transition:opacity .9s ease .5s}
 <p id="gerr" role="alert"></p>
 </form></div>
 <script>
+for(let i=0;i<22;i++){const h=document.createElement('i'),r=Math.random,d=9+r()*9;h.className='s'+i%4;h.style.cssText=`--x:${(i*4.6+r()*4)%96}%;--s:${14+r()*18}px;--d:${d}s;--dl:${-r()*d}s;--dx:${(r()-.5)*80}px;--r:${(r()-.5)*60}deg;--h:100vh`;document.getElementById('gh-hearts').appendChild(h)}
 window.SB={url:'https://wshveaqgwswfyhgejssj.supabase.co',key:'sb_publishable_c6RQiAmNeVcag2-fE6l9AQ_CHF0H0_U'};
 window.rpc=async(fn,body)=>{const r=await fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
 window.inviteReady=new Promise(done=>{
