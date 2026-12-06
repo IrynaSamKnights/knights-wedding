@@ -984,7 +984,7 @@ const b=document.getElementById('mbtn');let a=null,muted=false,want=false;
 try{muted=localStorage.mm==='1'}catch(e){}
 const paint=()=>{b.textContent=muted?'\u{1F507}':'\u266B';b.setAttribute('aria-label',muted?'Unmute music':'Mute music');b.setAttribute('aria-pressed',muted)};
 const start=()=>{if(!a||muted||!a.paused)return;const p=a.play();if(p&&p.catch)p.catch(()=>{})};
-const arm=()=>{const once=()=>{removeEventListener('pointerdown',once,true);removeEventListener('keydown',once,true);start()};addEventListener('pointerdown',once,true);addEventListener('keydown',once,true)};
+const arm=()=>{const ev=['pointerup','touchend','click','keydown'];const once=()=>{if(!a||muted)return;const p=a.play();if(p&&p.then)p.then(()=>ev.forEach(e=>removeEventListener(e,once,true))).catch(()=>{});else ev.forEach(e=>removeEventListener(e,once,true))};ev.forEach(e=>addEventListener(e,once,true))};
 b.onclick=()=>{muted=!muted;try{localStorage.mm=muted?'1':'0'}catch(e){}paint();if(muted&&a)a.pause();else start()};
 inviteReady.then(()=>rpc('get_music',{})).then(m=>{
  if(!m||!m.url)return;
