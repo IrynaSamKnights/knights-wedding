@@ -969,16 +969,23 @@ addEventListener('pointerdown',e=>{if(inGame(e))return;for(let i=0;i<5;i++)heart
 #puzzle .lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 8px;border-top:1px solid #ead9bb;font-size:18px;color:#3b2f24;font-variant-numeric:lining-nums}
 #puzzle .lb li.mine{background:#f6e8c8}
 #puzzle .lb li span{overflow-wrap:anywhere}#puzzle .lb li i{font-style:normal;color:#9c7650}
-#puzzle .lb p{margin:6px 0 0;font-size:16px;color:#8a6d45}</style>
+#puzzle .lb p{margin:6px 0 0;font-size:16px;color:#8a6d45}#puzzle .lbp{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px;font-size:17px;color:#6d533b}#puzzle .lbp button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:1px solid #b98c43;background:#fffaf3;color:#6d533b;font-size:22px;line-height:1;cursor:pointer}#puzzle .lbp button:disabled{opacity:.35;cursor:default}#puzzle .lbp[hidden]{display:none}</style>
 <script>window.inviteReady.then(g=>{
 const $=id=>document.getElementById(id),inp=$('lbn'),list=$('lbl'),msg=$('lbm');if(!inp||!list)return;
 const key='bqname_'+g.code;let saved='';try{saved=localStorage.getItem(key)||''}catch(e){}
 inp.value=(saved||g.name).slice(0,40);
 inp.onchange=()=>{try{localStorage.setItem(key,inp.value.trim())}catch(e){}};
 const say=k=>{msg.hidden=!k;if(k){msg.dataset.t=k;msg.textContent=T[k][document.documentElement.lang==='uk'?1:0]}else delete msg.dataset.t};
-const show=rows=>{if(!Array.isArray(rows))return say('lb_err');list.replaceChildren(...rows.map((r,i)=>{const li=document.createElement('li');if(r.mine)li.className='mine';[['i',i+1],['span',r.player],['b',r.score]].forEach(([t,v])=>{const e=document.createElement(t);e.textContent=v;li.appendChild(e)});return li}));say(rows.length?'':'lb_none')};
+const PER=5;let all=[],page=0;
+const pg=document.createElement('div');pg.className='lbp';pg.hidden=true;list.after(pg);
+const mk=(t,l,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.onclick=f;return b};
+const draw=()=>{const pages=Math.max(1,Math.ceil(all.length/PER));page=Math.min(Math.max(page,0),pages-1);
+ list.replaceChildren(...all.slice(page*PER,page*PER+PER).map((r,i)=>{const li=document.createElement('li');if(r.mine)li.className='mine';[['i',page*PER+i+1],['span',r.player],['b',r.score]].forEach(([t,v])=>{const e=document.createElement(t);e.textContent=v;li.appendChild(e)});return li}));
+ pg.hidden=pages<2;const lab=document.createElement('span');lab.textContent=(page+1)+' / '+pages;
+ const pv=mk('\u2039','Previous page',()=>{page--;draw()}),nx=mk('\u203A','Next page',()=>{page++;draw()});pv.disabled=page===0;nx.disabled=page>=pages-1;pg.replaceChildren(pv,lab,nx)};
+const show=(rows,jump)=>{if(!Array.isArray(rows))return say('lb_err');all=rows;if(jump){const k=rows.findIndex(r=>r.mine);if(k>=0)page=Math.floor(k/PER)}draw();say(rows.length?'':'lb_none')};
 const load=()=>rpc('get_leaderboard',{p_code:g.code}).then(show).catch(()=>say('lb_err'));
-addEventListener('bqend',e=>{if(!(e.detail>0))return load();rpc('submit_score',{p_code:g.code,p_player:inp.value.trim()||g.name.slice(0,40),p_score:Math.min(300,e.detail)}).then(show).catch(load)});
+addEventListener('bqend',e=>{if(!(e.detail>0))return load();rpc('submit_score',{p_code:g.code,p_player:inp.value.trim()||g.name.slice(0,40),p_score:Math.min(300,e.detail)}).then(r=>show(r,true)).catch(load)});
 new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&load())).observe($('puzzle').querySelector('.lb'));load()});</script><script src="/invite/dress/ring.js"></script><style>#mbtn{position:fixed;right:14px;bottom:14px;z-index:60;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:1px solid #b98c43;background:#fffaf3ee;color:#6d533b;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 6px 16px -8px #3d2e21aa;display:grid;place-items:center}#mbtn[hidden]{display:none}#mbtn:focus-visible{outline:2px solid #b98c43;outline-offset:2px}</style><button id="mbtn" type="button" aria-label="Mute music" hidden>&#9835;</button><script>(()=>{
 const b=document.getElementById('mbtn'),v=document.getElementById('iv1');let a=null,muted=false,tapped=false,ok=false;
 try{muted=localStorage.mm==='1'}catch(e){}
