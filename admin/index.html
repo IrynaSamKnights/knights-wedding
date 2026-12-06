@@ -67,6 +67,13 @@ fieldset{border:0;margin:0;padding:0;text-align:left;min-width:0}legend{padding:
 <select id="f" aria-label="Filter"><option value="">All replies</option><option value="yes">Yes</option><option value="maybe">Maybe</option><option value="no">No</option><option value="none">No reply yet</option></select>
 <button class="gold" id="add">+ Add invite</button></div>
 <div id="list"></div>
+<div id="music" class="frame" style="padding:18px;margin-top:24px;text-align:center"><h3 style="margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)">Invitation music</h3>
+<p class="hint" id="mstat">No music (the invitation is silent).</p>
+<audio id="mplay" controls preload="none" hidden style="width:100%;margin:8px 0"></audio>
+<label class="f" style="margin:8px 0">Volume for guests <input id="mvol" type="range" min="5" max="100" value="60" style="padding:0;min-height:0"></label>
+<input id="mfile" type="file" accept="audio/mpeg,.mp3" style="width:100%">
+<p id="merr" role="alert" style="color:#8c3b2a;min-height:1.4em;margin:6px 0"></p>
+<div class="acts"><button class="gold" id="mup" type="button">Upload MP3</button><button class="alt" id="mvolsave" type="button" disabled>Save volume</button><button class="alt" id="mrm" type="button" disabled>Remove music</button></div></div>
 <div class="bar" style="justify-content:center;margin-top:24px"><button class="alt" id="ref">Refresh</button><button class="alt" id="csv">Download CSV</button><button class="alt" id="out">Sign out</button></div>
 </section></main>
 <dialog id="dlg" aria-labelledby="dt"><div class="box"><h2 id="dt">New invite</h2>
@@ -93,7 +100,7 @@ const label=s=>s?s[0].toUpperCase()+s.slice(1):'No reply yet';
 const kid=c=>c.name+(c.adult_child?' (adult child)':' (age '+c.age+')');
 function signOut(msg){if($('dlg').open)$('dlg').close();token='';try{delete sessionStorage.t}catch(e){}rows=[];$('list').replaceChildren();$('dash').hidden=true;$('login').hidden=false;$('err').textContent=msg||''}
 async function load(){
- try{rows=await post('/rest/v1/rpc/admin_invites',{});$('login').hidden=true;$('dash').hidden=false;$('err').textContent='';render()}
+ try{rows=await post('/rest/v1/rpc/admin_invites',{});$('login').hidden=true;$('dash').hidden=false;$('err').textContent='';render();mload()}
  catch(e){if(e.status===401||e.status===403)signOut('Please sign in with the wedding account.');else $('err').textContent='Couldn’t load replies. Try Refresh.'}
 }
 function langPick(r){
@@ -146,5 +153,27 @@ $('new').onsubmit=async e=>{e.preventDefault();if(saving)return;const name=$('nn
   $('new').hidden=true;$('done').hidden=false;$('dt').textContent='Invite ready';$('dname').textContent=name;$('dcode').textContent=made;$('dlink').textContent=link(made);$('copy').focus();load()}
  catch(x){if(x.status===401||x.status===403)signOut('Please sign in again.');else $('ferr').textContent=x.detail==='code taken'?'That code is already used.':x.detail==='invalid code'?'Codes are 6 to 12 numbers.':'Couldn’t create the invite. Try again.'}
  saving=false;$('save').disabled=false};
+
+let music={};const PUB=URL_+'/storage/v1/object/public/music/',ST=URL_+'/storage/v1/object/music/';
+const mname=u=>u?u.slice(PUB.length).split('?')[0]:'';
+function mpaint(){const on=!!music.url;$('mplay').hidden=!on;if(on&&$('mplay').dataset.u!==music.url){$('mplay').src=music.url;$('mplay').dataset.u=music.url}if(!on){$('mplay').removeAttribute('src');delete $('mplay').dataset.u}
+ $('mplay').volume=(music.volume||.6);$('mvol').value=Math.round((music.volume||.6)*100);$('mrm').disabled=!on;$('mvolsave').disabled=!on;
+ $('mstat').textContent=on?'Playing on the invitation: '+mname(music.url):'No music (the invitation is silent).'}
+async function mload(){try{music=await post('/rest/v1/rpc/get_music',{})||{}}catch(e){music={}}mpaint()}
+const mfail=x=>{if(x&&(x.status===401||x.status===403))return signOut('Please sign in again.');$('merr').textContent='Something went wrong. Try again.'};
+$('mvol').oninput=()=>{$('mplay').volume=$('mvol').value/100};
+$('mup').onclick=async()=>{const f=$('mfile').files[0];$('merr').textContent='';
+ if(!f){$('merr').textContent='Choose an MP3 first.';return}
+ if(!/\.mp3$/i.test(f.name)||f.size>15*1048576){$('merr').textContent='Use an .mp3 file under 15 MB.';return}
+ $('mup').disabled=true;$('mup').textContent='Uploading…';const old=mname(music.url),n='track-'+Date.now()+'.mp3';
+ try{const r=await fetch(ST+n,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'audio/mpeg','x-upsert':'false'},body:f});
+  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
+  music=await post('/rest/v1/rpc/admin_set_music',{p_url:PUB+n,p_volume:$('mvol').value/100});$('mfile').value='';mpaint();
+  if(old)fetch(ST+old,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+token}}).catch(()=>{})}
+ catch(x){mfail(x)}
+ $('mup').disabled=false;$('mup').textContent='Upload MP3'};
+$('mvolsave').onclick=async()=>{$('merr').textContent='';try{music=await post('/rest/v1/rpc/admin_set_music',{p_url:music.url,p_volume:$('mvol').value/100});mpaint();$('mstat').textContent='Volume saved.'}catch(x){mfail(x)}};
+$('mrm').onclick=async()=>{if(!confirm('Remove the music? The invitation will be silent.'))return;$('merr').textContent='';const old=mname(music.url);
+ try{music=await post('/rest/v1/rpc/admin_set_music',{p_url:null,p_volume:$('mvol').value/100});mpaint();if(old)fetch(ST+old,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+token}}).catch(()=>{})}catch(x){mfail(x)}};
 if(token)load();
 </script></body></html>
